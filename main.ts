@@ -11,10 +11,11 @@ const review =
 const outDir = resolve(process.env.MAKEFUN_OUTPUT_DIR ?? "/output");
 if (!existsSync(outDir)) mkdirSync(outDir, { recursive: true });
 
-// The gate wants 1-159 characters of UTF-8 text, no trailing newline:
-// fewer bytes also wins the size tie-break, so the file holds exactly the line.
-if (review.length < 1 || review.length > 159) {
-  throw new Error(`review is ${review.length} characters, gate wants 1-159`);
+// The gate counts characters, not UTF-16 code units: count code points,
+// and refuse a line with leading/trailing whitespace the gate would count.
+const chars = [...review];
+if (review !== review.trim() || chars.length < 1 || chars.length > 159) {
+  throw new Error(`review is ${chars.length} characters, gate wants 1-159`);
 }
 writeFileSync(join(outDir, "entry.txt"), review, { encoding: "utf8" });
-console.log(`wrote ${review.length} characters to ${join(outDir, "entry.txt")}`);
+console.log(`wrote ${chars.length} characters to ${join(outDir, "entry.txt")}`);
